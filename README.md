@@ -23,5 +23,6 @@ Düz HTML, CSS ve JavaScript; kurulum gerektirmez.
 6. Kapanış ve footer
 
 ## Not
-- E-posta adresi henüz yer tutucu: `[e-posta adresi]`.
+- İletişim e-postası: guntacreative@gmail.com
+- Brief formu Web3Forms ile çalışır; erişim anahtarı `js/main.js` içindeki `W3F_KEY` satırındadır.
 - Görseller yapay zekâ ile üretilmiş temsili görsellerdir.

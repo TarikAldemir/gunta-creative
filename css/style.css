@@ -128,3 +128,55 @@ html,body{overflow-x:clip}
 @keyframes bfm{to{transform:translate(8px,-5px)}}
 /* 2. kart görseli: dar ekranlarda bilgisayar ekranı kadrajda kalsın */
 .sl img[src*="ev-ofis"]{object-position:70% 50%}
+
+/* ---- Brief formu (açılır pencere) ---- */
+.bf{padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;color:#FFFFFF;font-family:"Schibsted Grotesk",system-ui,sans-serif}
+.bf::backdrop{background:rgba(20,18,22,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bf[open]{display:flex;align-items:center;justify-content:center}
+.bf-panel{position:relative;width:min(760px,calc(100% - 32px));max-height:calc(100dvh - 48px);overflow:auto;background:#141216;border-radius:28px;padding:clamp(24px,4vw,44px);box-shadow:0 40px 120px rgba(0,0,0,.45);border-top:6px solid #FF4A1C;animation:bfIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes bfIn{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
+.bf-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:28px}
+.bf-eye{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;color:#FF4A1C;margin-bottom:10px}
+.bf-title{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+.bf-lead{margin:12px 0 0;color:rgba(255,255,255,.7);font-size:16px}
+.bf-close{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,border-color .2s}
+.bf-close:hover{background:#FF4A1C;border-color:#FF4A1C}
+.bf-form{display:flex;flex-direction:column;gap:22px}
+.bf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bf-field{display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600}
+.bf-field em,.bf-consent em{color:#FF4A1C;font-style:normal}
+.bf-field input,.bf-field textarea{font:inherit;font-size:16px;font-weight:500;color:#FFFFFF;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 16px;outline:none;transition:border-color .2s,background .2s;resize:vertical}
+.bf-field input:focus,.bf-field textarea:focus{border-color:#B9A7FF;background:rgba(255,255,255,.1)}
+.bf-field input[aria-invalid="true"],.bf-field textarea[aria-invalid="true"]{border-color:#FF4A1C}
+.bf-field textarea::placeholder{color:rgba(255,255,255,.4)}
+.bf-set{border:0;margin:0;padding:0}
+.bf-set legend{font-size:14px;font-weight:600;margin-bottom:10px;padding:0}
+.bf-set legend small{font-weight:500;color:rgba(255,255,255,.55);margin-left:6px}
+.bf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bf-chip{position:relative;cursor:pointer}
+.bf-chip input{position:absolute;opacity:0;width:1px;height:1px}
+.bf-chip span{display:block;border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;transition:background .2s,border-color .2s,color .2s}
+.bf-chip:hover span{border-color:rgba(255,255,255,.5)}
+.bf-chip input:checked+span{background:#FF4A1C;border-color:#FF4A1C;color:#FFFFFF}
+.bf-chip input:focus-visible+span{outline:2px solid #B9A7FF;outline-offset:2px}
+.bf-consent{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:rgba(255,255,255,.75);cursor:pointer}
+.bf-consent input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#FF4A1C}
+.bf-foot{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-top:6px}
+.bf-status{margin:0;font-size:14px;color:#B9A7FF;flex:1;min-width:200px}
+.bf-status.err{color:#FF7A52}
+.bf-submit{border:0;border-radius:999px;background:#FF4A1C;color:#FFFFFF;font:inherit;font-weight:800;font-size:16px;padding:16px 28px;cursor:pointer;transition:transform .2s,background .2s}
+.bf-submit:hover{transform:translateY(-2px);background:#FF5F37}
+.bf-submit[disabled]{opacity:.6;cursor:wait;transform:none}
+.bf-hp{position:absolute!important;left:-9999px!important;opacity:0}
+.bf-done{text-align:center;padding:24px 0 8px}
+.bf-done-mark{display:inline-flex;width:72px;height:72px;border-radius:50%;background:#FF4A1C;align-items:center;justify-content:center;font-size:32px;margin-bottom:18px}
+.bf-done h3{margin:0 0 10px;font-size:clamp(24px,3vw,34px);font-weight:800}
+.bf-done p{margin:0 0 24px;color:rgba(255,255,255,.75)}
+.bf-lock{overflow:hidden}
+@media (max-width:600px){
+  .bf[open]{align-items:flex-end}
+  .bf-panel{width:100%;max-height:92dvh;border-radius:24px 24px 0 0;animation-name:bfUp}
+  .bf-grid{grid-template-columns:1fr}
+  .bf-submit{width:100%}
+}
+@keyframes bfUp{from{transform:translateY(100%)}to{transform:none}}

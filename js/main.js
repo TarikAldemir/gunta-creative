@@ -133,3 +133,101 @@
   window.addEventListener('resize', onScroll);
   onScroll();
 })();
+
+/* ---------- Brief formu: "Brief gönder" düğmeleri açılır formu açar ---------- */
+(function () {
+  // Web3Forms erişim anahtarı. guntacreative@gmail.com'a gelen anahtarı tırnakların arasına yapıştırın.
+  // Anahtar girilene kadar form, ziyaretçinin e-posta programında dolu bir e-posta açar.
+  var W3F_KEY = '844c707b-d5f1-4d4b-8084-2483a5668473';
+  var MAIL = 'guntacreative@gmail.com';
+
+  var dlg = document.getElementById('briefDialog');
+  var form = document.getElementById('briefForm');
+  var done = document.getElementById('bfDone');
+  var status = document.getElementById('bfStatus');
+  if (!dlg || !form || typeof dlg.showModal !== 'function') return;   // çok eski tarayıcıda düğmeler e-postaya gider
+  var opener = null;
+
+  function open(e) {
+    e.preventDefault();
+    opener = e.currentTarget;
+    form.hidden = false; done.hidden = true; status.textContent = ''; status.className = 'bf-status';
+    dlg.showModal();
+    document.documentElement.classList.add('bf-lock');
+    setTimeout(function () { var f = form.querySelector('input[name="name"]'); if (f) f.focus(); }, 60);
+  }
+  function close() { dlg.close(); }
+  dlg.addEventListener('close', function () {
+    document.documentElement.classList.remove('bf-lock');
+    if (opener) opener.focus();
+  });
+  document.querySelectorAll('[data-brief]').forEach(function (b) { b.addEventListener('click', open); });
+  dlg.querySelectorAll('[data-brief-close]').forEach(function (b) { b.addEventListener('click', close); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });   // arka plana tıklayınca kapanır
+
+  // kullanıcı düzeltmeye başlayınca hata işaretini kaldır
+  form.addEventListener('input', function (e) {
+    if (e.target.getAttribute('aria-invalid') === 'true') e.target.setAttribute('aria-invalid', 'false');
+    if (status.className.indexOf('err') > -1) { status.textContent = ''; status.className = 'bf-status'; }
+  });
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'consent' && status.className.indexOf('err') > -1) { status.textContent = ''; status.className = 'bf-status'; }
+  });
+
+  function values(name) { return [].map.call(form.querySelectorAll('input[name="' + name + '"]:checked'), function (i) { return i.value; }).join(', '); }
+
+  function validate() {
+    var ok = true, first = null;
+    ['name', 'email', 'message'].forEach(function (n) {
+      var el = form.elements[n], v = el.value.trim();
+      var bad = !v || (n === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+      el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      if (bad && !first) first = el;
+      if (bad) ok = false;
+    });
+    if (!form.elements.consent.checked) { ok = false; if (!first) first = form.elements.consent; }
+    if (!ok) {
+      status.className = 'bf-status err';
+      status.textContent = !form.elements.consent.checked && first === form.elements.consent ? 'Devam etmek için KVKK onay kutusunu işaretle.' : 'Yıldızlı alanları doldur; e-posta adresini kontrol et.';
+      first.focus();
+    }
+    return ok;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (form.elements.botcheck.checked) return;
+    if (!validate()) return;
+    var d = {
+      name: form.elements.name.value.trim(), email: form.elements.email.value.trim(),
+      phone: form.elements.phone.value.trim(), company: form.elements.company.value.trim(),
+      services: values('services'), budget: values('budget'), timing: values('timing'),
+      message: form.elements.message.value.trim()
+    };
+    var text = 'Ad soyad: ' + d.name + '\nE-posta: ' + d.email + '\nTelefon: ' + (d.phone || '-') + '\nŞirket / marka: ' + (d.company || '-') +
+      '\nİhtiyaç: ' + (d.services || '-') + '\nBütçe: ' + (d.budget || '-') + '\nZaman: ' + (d.timing || '-') + '\n\nProje:\n' + d.message;
+
+    if (!W3F_KEY || W3F_KEY.indexOf('BURAYA') === 0) {   // anahtar yokken: e-posta programını aç
+      location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('GUNTA Brief - ' + d.name) + '&body=' + encodeURIComponent(text);
+      status.className = 'bf-status'; status.textContent = 'E-posta programın açılıyor; Gönder demeyi unutma.';
+      return;
+    }
+    var btn = form.querySelector('.bf-submit');
+    btn.disabled = true; status.className = 'bf-status'; status.textContent = 'Gönderiliyor…';
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key: W3F_KEY, subject: 'Yeni brief: ' + d.name + (d.company ? ' / ' + d.company : ''), from_name: 'GUNTA web sitesi',
+        'Ad soyad': d.name, email: d.email, 'Telefon': d.phone || '-', 'Şirket / marka': d.company || '-',
+        'İhtiyaç': d.services || '-', 'Bütçe': d.budget || '-', 'Zaman': d.timing || '-', 'Proje': d.message
+      })
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      btn.disabled = false;
+      if (res && res.success) { form.reset(); form.hidden = true; done.hidden = false; done.querySelector('button').focus(); }
+      else throw new Error('fail');
+    }).catch(function () {
+      btn.disabled = false; status.className = 'bf-status err';
+      status.innerHTML = 'Gönderilemedi. Lütfen tekrar dene ya da <a href="mailto:' + MAIL + '" style="text-decoration:underline">' + MAIL + '</a> adresine yaz.';
+    });
+  });
+})();
